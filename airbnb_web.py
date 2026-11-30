@@ -1066,6 +1066,7 @@ def _(
 
 @app.cell
 def _(df, np, pd):
+    ### Written entirely by AI
     # SECTION 3 (Member 3) starts here: gentrification signals, residual check, final findings
     # prepared data: log price, dummies and the "centre" flag (closest quarter of the listings of each city)
     gen_base = pd.DataFrame(
@@ -1096,6 +1097,7 @@ def _(df, np, pd):
 
 @app.cell
 def _(gen_base, mo):
+    ### Written entirely by AI
     # controls of Section 3: one city or all cities, weekdays, weekends or both
     _cities = {"All cities": "all"}
     for _c in sorted(gen_base["city"].unique()):
@@ -1121,6 +1123,7 @@ def _(gen_base, mo):
 
 @app.cell
 def _(gen_base, gen_city, gen_day, pd):
+    ### Written entirely by AI
     # the listings chosen by the user, and the predictors of the model
     gen_data = gen_base
     if gen_city.value != "all":
@@ -1151,11 +1154,12 @@ def _(gen_base, gen_city, gen_day, pd):
         gen_X = pd.concat([gen_X, pd.get_dummies(gen_data["city"], drop_first=True, dtype=int)], axis=1)
     gen_X = gen_X.loc[:, gen_X.nunique() > 1]
     gen_y = gen_data["log_price"]
-    return gen_X, gen_dropped, gen_kept, gen_y
+    return gen_X, gen_data, gen_dropped, gen_kept, gen_y
 
 
 @app.cell
 def _(gen_X, gen_y, mo, np, pd, pg):
+    ### Written entirely by AI
     mo.stop(
         len(gen_X) < 150,
         mo.callout("Too few listings for this choice. Pick another city or other days.", kind="warn"),
@@ -1177,6 +1181,7 @@ def _(gen_X, gen_y, mo, np, pd, pg):
 
 @app.cell
 def _(gen_cov, gen_model, np, pd):
+    ### Written entirely by AI
     # the effects the debate is about, as % change in price, each with a 95% interval
     _coef = gen_model.set_index("names")["coef"]
 
@@ -1213,6 +1218,7 @@ def _(gen_cov, gen_model, np, pd):
 
 @app.cell
 def _(gen_effects, mo):
+    ### Written entirely by AI
     # the three patterns of the gentrification debate, each with a verdict that comes from the model
     def _verdict(est, low, high, limit=5):
         if low > 0 and est >= limit:
@@ -1285,6 +1291,7 @@ def _(gen_effects, mo):
 
 @app.cell
 def _(alt, gen_effects, mo):
+    ### Written entirely by AI
     # every effect with its interval: dots to the right of 0 = dearer, to the left = cheaper
     if len(gen_effects) == 0:
         gen_forest = mo.callout("No effect can be estimated with this choice.", kind="warn")
@@ -1319,6 +1326,7 @@ def _(alt, gen_effects, mo):
 
 @app.cell
 def _(alt, gen_model, gen_pred, gen_resid, mo, np, pd):
+    ### Written entirely by AI
     # residuals of the final model: histogram and residuals vs predicted, with the numbers behind them
     _res = pd.DataFrame({"predicted": gen_pred, "residual": gen_resid})
     if len(_res) > 4000:
@@ -1363,11 +1371,12 @@ def _(alt, gen_model, gen_pred, gen_resid, mo, np, pd):
     )
     gen_resid_view = mo.vstack([mo.md(gen_resid_text), mo.hstack([_hist, _points + _zero_line])])
     gen_fit = {"r2": _r2, "adj": _adj, "n": len(_res), "skew": _skew, "mean": _mean}
-    return gen_fit, gen_resid_view
+    return gen_fit, gen_resid_text, gen_resid_view
 
 
 @app.cell
-def _(gen_city, gen_day, gen_fit, gen_verdicts, mo):
+def _(gen_city, gen_day, gen_fit, gen_verdicts, gen_effects, mo):
+    ### Written entirely by AI
     # the final findings, in plain words, written from the numbers above
     _where = "the ten cities" if gen_city.value == "all" else str(gen_city.value).title()
     _days = {"both": "weekday and weekend offers", "weekdays": "weekday offers", "weekends": "weekend offers"}[gen_day.value]
@@ -1417,7 +1426,8 @@ def _(gen_city, gen_day, gen_fit, gen_verdicts, mo):
 
 
 @app.cell
-def _(gen_dropped, gen_kept, gen_model, mo):
+def _(gen_dropped, gen_kept, gen_model, mo, pd):
+    ### Written entirely by AI
     # how the model was built: predictors, dummy references and the collinearity check
     _dropped = (
         "; ".join(f"`{a}` was dropped because it correlates {r:+.2f} with `{b}`" for a, b, r in gen_dropped)
@@ -1440,6 +1450,7 @@ def _(gen_dropped, gen_kept, gen_model, mo):
 
 @app.cell
 def _(alt, gen_X, gen_host, gen_model, mo, np, pd):
+    ### Written entirely by AI
     # the typical price of the same kind of listing in the centre and in the outskirts, in euros
     _coef = gen_model.set_index("names")["coef"]
     _x0 = gen_X.mean()
@@ -1508,6 +1519,7 @@ def _(alt, gen_X, gen_host, gen_model, mo, np, pd):
 
 @app.cell
 def _(alt, gen_base, gen_day, mo, np, pd):
+    ### Written entirely by AI
     # the same model, fitted city by city: where is each signal strongest?
     def _ols(X, y):
         _A = np.column_stack([np.ones(len(X)), X.to_numpy(dtype=float)])
@@ -1579,27 +1591,12 @@ def _(alt, gen_base, gen_day, mo, np, pd):
             opacity=alt.condition(alt.datum.sig, alt.value(1), alt.value(0.4)),
         )
         gen_heatmap = (_rect + _text).properties(width=560, height=34 * len(_order))
-    return (gen_heatmap,)
+    return gen_city_effects, gen_heatmap
 
 
 @app.cell
-def _(
-    gen_card_centre,
-    gen_card_entire,
-    gen_card_hosts,
-    gen_city,
-    gen_day,
-    gen_findings,
-    gen_fit,
-    gen_forest,
-    gen_heatmap,
-    gen_host,
-    gen_method,
-    gen_price_chart,
-    gen_price_text,
-    gen_resid_view,
-    mo,
-):
+def _(gen_card_centre, gen_card_entire, gen_card_hosts, gen_city, gen_day, gen_findings, gen_fit, gen_forest, gen_heatmap, gen_host, gen_method, gen_price_chart, gen_price_text, gen_resid_view, mo):
+    ### Written entirely by AI
     # Section 3 on the page: banner, controls, findings, then the tabs
     _chip = lambda big, small: (
         '<div style="flex:1;min-width:140px;background:rgba(255,255,255,.10);border-radius:12px;padding:10px 16px;">'
