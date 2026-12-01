@@ -72,7 +72,19 @@ def _(mo, pd):
 
     # website copy: the browser cannot read the Google sheet (no openpyxl, no access),
     # so the same data is read from the file public/airbnb_sheets.csv next to the notebook
-    _all = pd.read_csv(str(mo.notebook_location() / "public" / "airbnb_sheets.csv"))
+    import io as _io
+    import gzip as _gz
+
+    _src = str(mo.notebook_location() / "public" / "airbnb_sheets.csv")
+    if _src.startswith("http"):
+        from urllib.request import urlopen as _urlopen
+
+        _raw = _urlopen(_src).read()
+    else:
+        _raw = open(_src, "rb").read()
+    if _raw[:2] == b"\x1f\x8b":
+        _raw = _gz.decompress(_raw)
+    _all = pd.read_csv(_io.BytesIO(_raw))
 
     class _Book:
         def __init__(self):
