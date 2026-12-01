@@ -63,14 +63,25 @@ def _():
 
 
 @app.cell
-def _(pd):
+def _(mo, pd):
     base_url = "https://docs.google.com/spreadsheets/d/"
     doc_id = "1ecopK6oyyb4d_7-QLrCr8YlgFrCetHU7-VQfnYej7JY/"
     format_doc = "export/format=excel"
 
     url = base_url + doc_id + format_doc
 
-    excel_file = pd.ExcelFile(url)
+    # website copy: the browser cannot read the Google sheet (no openpyxl, no access),
+    # so the same data is read from the file public/airbnb_sheets.csv next to the notebook
+    _all = pd.read_csv(str(mo.notebook_location() / "public" / "airbnb_sheets.csv"))
+
+    class _Book:
+        def __init__(self):
+            self.sheet_names = list(dict.fromkeys(_all["sheet"]))
+
+        def parse(self, name):
+            return _all[_all["sheet"] == name].drop(columns="sheet").reset_index(drop=True)
+
+    excel_file = _Book()
     return (excel_file,)
 
 
